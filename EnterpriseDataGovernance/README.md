@@ -12,25 +12,25 @@ The deliverable is a working starter application, not a hosted Databricks deploy
 
 ```mermaid
 flowchart LR
-  User[Steward / Analyst] --> UI[Governance Dashboard]
-  UI --> API[Python HTTP API]
-  API --> Supervisor[Supervisor / Orchestrator]
-  Supervisor --> Discovery[Discovery Agent]
-  Supervisor --> Quality[Data Quality Agent]
-  Supervisor --> Anomaly[Anomaly Agent]
-  Supervisor --> RCA[Root Cause Agent]
-  Supervisor --> Governance[Governance Agent]
-  Supervisor --> Recommend[Recommendation Agent]
-  Supervisor --> Reporting[Reporting Agent]
-  Discovery --> UC[Unity Catalog REST API]
-  Quality --> SQL[Databricks SQL Statement API]
-  UC --> Tables[Catalogs, schemas, tables, views, metadata]
-  SQL --> Tables
+  User["Steward or analyst"] --> UI["Governance dashboard"]
+  UI --> API["Python API"]
+  API --> Supervisor["Supervisor agent"]
+  Supervisor --> Discovery["Discovery agent"]
+  Supervisor --> Quality["Quality agent"]
+  Supervisor --> Anomaly["Anomaly agent"]
+  Supervisor --> RCA["Root-cause agent"]
+  Supervisor --> Governance["Governance agent"]
+  Supervisor --> Recommend["Recommendation agent"]
+  Supervisor --> Reporting["Reporting agent"]
+  Discovery --> UC["Unity Catalog"]
+  Quality --> SQL["Databricks SQL warehouse"]
+  UC --> Products["Catalog metadata and data products"]
+  SQL --> Products
   RCA --> UC
-  Supervisor --> LLM[Optional OpenAI-compatible LLM + tool calling]
-  Supervisor --> Audit[Append-only JSONL audit log]
-  Recommend --> Approval[Human review / approval gate]
-  Approval -. No automatic write .-> Steward[Human executes remediation]
+  Supervisor --> LLM["Optional LLM with tool calling"]
+  Supervisor --> Audit["Append-only audit log"]
+  Recommend --> Approval["Human approval gate"]
+  Approval -.-> Human["Human executes remediation"]
 ```
 
 ## Component architecture
@@ -60,26 +60,26 @@ flowchart LR
 
 ```mermaid
 sequenceDiagram
-  actor Steward
+  participant H as Human
   participant UI as Dashboard
   participant API as Python API
   participant S as Supervisor
   participant UC as Unity Catalog
-  participant SQL as SQL Warehouse
-  participant Agents as Quality / RCA / Governance agents
-  Steward->>UI: Request dashboard or ask a question
-  UI->>API: GET dashboard / POST investigate
-  API->>S: Coordinate current evaluation
-  S->>UC: Discover assets, owners, tags, columns
-  S->>SQL: Run bounded aggregate profiling query
-  S->>Agents: Evaluate rules and correlate known dependencies
-  Agents-->>S: Scores, findings, evidence, recommendations
-  S-->>API: Dashboard and investigation record
-  API-->>UI: JSON response with run ID and audit trail
-  Steward->>UI: Review a recommendation
-  UI->>API: POST approval request
-  API->>S: Record human approval
-  S-->>UI: Approved for human execution; no write performed
+  participant SQL as SQL warehouse
+  participant A as Governance agents
+  H->>UI: Ask a question
+  UI->>API: Submit investigation
+  API->>S: Start coordinated evaluation
+  S->>UC: Discover governed assets
+  S->>SQL: Run bounded profile query
+  S->>A: Evaluate quality and governance evidence
+  A-->>S: Return findings and recommendations
+  S-->>API: Return evidence and answer
+  API-->>UI: Show result and audit ID
+  H->>UI: Review a recommendation
+  UI->>API: Submit approval
+  API->>S: Record approval for human execution
+  S-->>UI: Confirm no data change was executed
 ```
 
 ## Unity Catalog and data monitoring
