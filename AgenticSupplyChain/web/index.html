@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7f4">
+    <title>Fieldwork — Shipment intelligence</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <div class="layout">
+      <aside class="sidebar">
+        <a class="brand" href="/" aria-label="Fieldwork home">
+          <span class="brand-mark">f</span>
+          <span>fieldwork<span class="brand-dot">.</span></span>
+        </a>
+        <p class="side-label">WORKSPACE</p>
+        <a class="nav-link active" href="#overview"><span class="nav-icon">◫</span> Overview</a>
+        <a class="nav-link" href="#shipments"><span class="nav-icon">⇢</span> Shipments <span class="nav-count" id="nav-count">—</span></a>
+        <a class="nav-link" href="#assistant"><span class="nav-icon">✳</span> AI assistant</a>
+        <div class="sidebar-bottom">
+          <div class="avatar">OP</div>
+          <div><strong>Operations team</strong><small>Local workspace</small></div>
+          <span class="more">···</span>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div class="breadcrumbs">Workspace <span>/</span> Overview</div>
+          <div class="top-actions"><span class="live-dot"></span><span>Live demo data</span><button class="icon-button" aria-label="Notifications">♧<i></i></button></div>
+        </header>
+
+        <section class="content" id="overview">
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow" id="today-date"></p>
+              <h1>Good morning, team <span>✳</span></h1>
+              <p class="subheading">Here’s what’s happening across your food shipments today.</p>
+            </div>
+            <button class="button button-dark" id="refresh-button"><span>↻</span> Refresh data</button>
+          </div>
+
+          <div class="metrics" aria-label="Shipment summary">
+            <article class="metric-card"><div class="metric-top"><span>Active shipments</span><span class="metric-icon green">⇢</span></div><strong id="active-count">—</strong><small><span class="trend">●</span> Currently on the move</small></article>
+            <article class="metric-card"><div class="metric-top"><span>Need attention</span><span class="metric-icon orange">!</span></div><strong id="attention-count">—</strong><small>Delayed or outside safe range</small></article>
+            <article class="metric-card"><div class="metric-top"><span>On-time rate</span><span class="metric-icon blue">◷</span></div><strong id="on-time-rate">—</strong><small>Based on current shipment status</small></article>
+            <article class="metric-card"><div class="metric-top"><span>Delivered</span><span class="metric-icon lilac">✓</span></div><strong id="delivered-count">—</strong><small>Completed shipments</small></article>
+          </div>
+
+          <section class="shipment-section" id="shipments">
+            <div class="section-heading">
+              <div><h2>Shipment overview</h2><p>A live look at your product in transit.</p></div>
+              <label class="filter-wrap"><span>⌕</span><input id="shipment-search" type="search" placeholder="Search shipments..." aria-label="Search shipments"></label>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>SHIPMENT</th><th>ROUTE</th><th>STATUS</th><th>EXPECTED</th><th>CONDITION</th><th></th></tr></thead>
+                <tbody id="shipment-rows"><tr><td colspan="6" class="loading-cell">Loading shipment data…</td></tr></tbody>
+              </table>
+            </div>
+            <div class="table-footer"><span id="table-count">Loading…</span><span>Sample data · Read only</span></div>
+          </section>
+
+          <section class="assistant-section" id="assistant">
+            <div class="assistant-intro">
+              <div class="assistant-symbol">✳</div>
+              <div><p class="eyebrow">YOUR OPERATIONS COPILOT</p><h2>What can I help you with?</h2><p>Ask a question about your shipments. I’ll look into the details and suggest what to do next.</p></div>
+            </div>
+            <div class="suggestions">
+              <button class="suggestion" data-prompt="Which shipments need attention today, and why?"><span>↗</span> Which shipments need attention?</button>
+              <button class="suggestion" data-prompt="Give me a quick summary of shipment status."><span>☷</span> Summarize today’s shipments</button>
+              <button class="suggestion" data-prompt="Check the cold-chain risk for shipments carrying temperature-sensitive products."><span>⌁</span> Check cold-chain risks</button>
+            </div>
+            <div class="chat-box">
+              <div class="chat-messages" id="chat-messages" aria-live="polite">
+                <div class="assistant-message"><span class="mini-mark">✳</span><p>Hi there! I can look up shipment details, check delays and temperature risks, and help you think through next steps.</p></div>
+              </div>
+              <form id="chat-form" class="chat-form">
+                <textarea id="chat-input" rows="1" maxlength="2000" placeholder="Ask anything about your shipments..." aria-label="Message the assistant"></textarea>
+                <div class="composer-footer"><span>AI can make mistakes. Verify recommendations before acting.</span><button type="submit" class="send-button" aria-label="Send message">↑</button></div>
+              </form>
+            </div>
+          </section>
+          <footer class="footer-note"><span>✳</span> Fieldwork AI is read-only and can’t update records or contact carriers.</footer>
+        </section>
+      </main>
+    </div>
+    <script src="/app.js"></script>
+  </body>
+</html>
