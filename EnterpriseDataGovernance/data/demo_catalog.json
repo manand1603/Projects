@@ -1,0 +1,71 @@
+{
+  "catalog": "enterprise_demo",
+  "schema": "governance",
+  "assets": [
+    {
+      "full_name": "enterprise_demo.governance.suppliers",
+      "name": "suppliers",
+      "catalog_name": "enterprise_demo",
+      "schema_name": "governance",
+      "table_type": "TABLE",
+      "comment": "Supplier master data used for procurement and risk reporting.",
+      "owner": "procurement-data-steward",
+      "columns": [
+        {"name": "supplier_id", "type_text": "STRING"},
+        {"name": "supplier_name", "type_text": "STRING"},
+        {"name": "email", "type_text": "STRING"},
+        {"name": "country", "type_text": "STRING"},
+        {"name": "risk_score", "type_text": "DOUBLE"},
+        {"name": "updated_at", "type_text": "TIMESTAMP"}
+      ],
+      "tags": {"classification": "confidential", "domain": "procurement"},
+      "upstream": ["enterprise_demo.governance.supplier_ingest"],
+      "history": [{"date": "2026-12-26", "quality_score": 96, "row_count": 5}, {"date": "2026-12-27", "quality_score": 94, "row_count": 5}, {"date": "2026-12-28", "quality_score": 71, "row_count": 5}],
+      "rows": [
+        {"supplier_id": "S-001", "supplier_name": "Northwind Foods", "email": "ops@northwind.example", "country": "US", "risk_score": 14.2, "updated_at": "2026-12-28T09:30:00Z"},
+        {"supplier_id": "S-002", "supplier_name": "Contoso Produce", "email": null, "country": "US", "risk_score": 27.1, "updated_at": "2026-12-28T09:25:00Z"},
+        {"supplier_id": "S-003", "supplier_name": "Fabrikam Farms", "email": "hello@fabrikam.example", "country": "CA", "risk_score": 118.0, "updated_at": "2026-12-28T09:20:00Z"},
+        {"supplier_id": "S-004", "supplier_name": "Tailspin Traders", "email": "bad-email", "country": null, "risk_score": 42.6, "updated_at": "2026-12-28T09:15:00Z"},
+        {"supplier_id": "S-004", "supplier_name": "Tailspin Traders", "email": "sales@tailspin.example", "country": "GB", "risk_score": 42.6, "updated_at": "2026-12-28T09:10:00Z"}
+      ]
+    },
+    {
+      "full_name": "enterprise_demo.governance.purchase_orders",
+      "name": "purchase_orders",
+      "catalog_name": "enterprise_demo",
+      "schema_name": "governance",
+      "table_type": "TABLE",
+      "comment": "Purchase order lines, quantities, and fulfillment state.",
+      "owner": "finance-data-steward",
+      "columns": [
+        {"name": "order_id", "type_text": "STRING"},
+        {"name": "supplier_id", "type_text": "STRING"},
+        {"name": "amount", "type_text": "DECIMAL"},
+        {"name": "status", "type_text": "STRING"},
+        {"name": "created_at", "type_text": "TIMESTAMP"}
+      ],
+      "tags": {"classification": "internal", "domain": "finance"},
+      "upstream": ["enterprise_demo.governance.suppliers"],
+      "history": [{"date": "2026-12-26", "quality_score": 98, "row_count": 3}, {"date": "2026-12-27", "quality_score": 98, "row_count": 3}, {"date": "2026-12-28", "quality_score": 97, "row_count": 3}],
+      "rows": [
+        {"order_id": "PO-1001", "supplier_id": "S-001", "amount": 4200.5, "status": "fulfilled", "created_at": "2026-12-28T08:30:00Z"},
+        {"order_id": "PO-1002", "supplier_id": "S-002", "amount": 1800.0, "status": "open", "created_at": "2026-12-28T08:45:00Z"},
+        {"order_id": "PO-1003", "supplier_id": "S-003", "amount": 2650.0, "status": "open", "created_at": "2026-12-28T09:00:00Z"}
+      ]
+    },
+    {
+      "full_name": "enterprise_demo.governance.supplier_ingest",
+      "name": "supplier_ingest",
+      "catalog_name": "enterprise_demo",
+      "schema_name": "governance",
+      "table_type": "STREAMING_TABLE",
+      "comment": "Landing dataset for supplier source feeds.",
+      "owner": "platform-data-engineering",
+      "columns": [{"name": "source_record", "type_text": "STRING"}, {"name": "ingested_at", "type_text": "TIMESTAMP"}],
+      "tags": {"classification": "restricted", "domain": "platform"},
+      "upstream": [],
+      "history": [{"date": "2026-12-28", "quality_score": 99, "row_count": 1}],
+      "rows": [{"source_record": "S-001", "ingested_at": "2026-12-28T09:30:00Z"}]
+    }
+  ]
+}
