@@ -1,11 +1,15 @@
 import json
 import sys
+import threading
 import unittest
+import urllib.request
 from pathlib import Path
+from http.server import ThreadingHTTPServer
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import agent
+import web_app
 
 
 class ShipmentToolsTests(unittest.TestCase):
@@ -63,6 +67,54 @@ class ShipmentAgentTests(unittest.TestCase):
     def test_requires_api_key(self):
         with self.assertRaisesRegex(ValueError, "OPENAI_API_KEY"):
             agent.ShipmentAgent("", "https://example.test/v1", "test")
+
+
+class DashboardTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.server = ThreadingHTTPServer(("127.0.0.1", 0), web_app.DashboardHandler)
+        cls.thread = threading.Thread(target=cls.server.serve_forever)
+        cls.thread.start()
+        cls.base_url = f"http://127.0.0.1:{cls.server.server_port}"
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.server.shutdown()
+        cls.thread.join()
+        cls.server.server_close()
+
+    def test_shipment_endpoint_includes_risk_assessments(self):
+        with urllib.request.urlopen(f"{self.base_url}/api/shipments") as response:
+            result = json.load(response)
+
+        shipments = {shipment["shipment_id"]: shipment for shipment in result["shipments"]}
+        self.assertEqual(shipments["FS-1002"]["risk"], "high")
+        self.assertEqual(shipments["FS-1001"]["risk"], "low")
+
+    def test_dashboard_and_assets_are_served(self):
+        for path, expected in (
+            ("/", "Shipment intelligence"),
+            ("/styles.css", ".sidebar"),
+            ("/app.js", "loadShipments"),
+        ):
+            with self.subTest(path=path), urllib.request.urlopen(self.base_url + path) as response:
+                self.assertEqual(response.status, 200)
+                self.assertIn(expected, response.read().decode())
+
+    def test_chat_endpoint_returns_assistant_answer(self):
+        request = urllib.request.Request(
+            f"{self.base_url}/api/chat",
+            data=json.dumps({"goal": "Check for delays."}).encode(),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with patch.dict("os.environ", {"OPENAI_API_KEY": "test-key"}), patch.object(
+            web_app.agent.ShipmentAgent, "run", return_value="One shipment is delayed."
+        ):
+            with urllib.request.urlopen(request) as response:
+                result = json.load(response)
+
+        self.assertEqual(result["answer"], "One shipment is delayed.")
 
 
 if __name__ == "__main__":
