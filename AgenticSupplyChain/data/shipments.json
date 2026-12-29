@@ -1,0 +1,54 @@
+[
+  {
+    "shipment_id": "FS-1001",
+    "product": "Organic strawberries",
+    "quantity_kg": 480,
+    "origin": "Salinas, CA",
+    "destination": "San Francisco, CA",
+    "status": "in_transit",
+    "expected_delivery": "2026-12-30",
+    "last_event": "Departed regional distribution center",
+    "delay_days": 0,
+    "temperature_celsius": 3.2,
+    "temperature_limit_celsius": 5
+  },
+  {
+    "shipment_id": "FS-1002",
+    "product": "Raw milk",
+    "quantity_kg": 1200,
+    "origin": "Modesto, CA",
+    "destination": "Oakland, CA",
+    "status": "in_transit",
+    "expected_delivery": "2026-12-28",
+    "last_event": "Temperature alert at transfer hub",
+    "delay_days": 1,
+    "temperature_celsius": 8.1,
+    "temperature_limit_celsius": 4
+  },
+  {
+    "shipment_id": "FS-1003",
+    "product": "Almonds",
+    "quantity_kg": 900,
+    "origin": "Fresno, CA",
+    "destination": "Sacramento, CA",
+    "status": "delayed",
+    "expected_delivery": "2026-12-27",
+    "last_event": "Vehicle awaiting replacement tire",
+    "delay_days": 3,
+    "temperature_celsius": 18,
+    "temperature_limit_celsius": 25
+  },
+  {
+    "shipment_id": "FS-1004",
+    "product": "Spinach",
+    "quantity_kg": 300,
+    "origin": "Oxnard, CA",
+    "destination": "San Jose, CA",
+    "status": "delivered",
+    "expected_delivery": "2026-12-27",
+    "last_event": "Received and signed for by destination",
+    "delay_days": 0,
+    "temperature_celsius": 4.1,
+    "temperature_limit_celsius": 5
+  }
+]
