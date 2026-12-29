@@ -11,6 +11,63 @@ warehouse. It uses the configured Databricks identity and does not bypass Unity
 Catalog permissions, row filters, or column masks. No third-party Python
 packages are required.
 
+## Architecture
+
+```mermaid
+flowchart LR
+    U[Business user] -->|Natural-language question| UI[Browser chat UI]
+    UI -->|JSON over local HTTP| API[Python HTTP server]
+    API --> AG[CatalogAgent<br/>bounded tool loop]
+    AG <-->|Tool calls and grounded context| AI[OpenAI-compatible model]
+    AG -->|Discover tables and columns| DP[DataPlatform]
+    AG -->|Validated read-only SQL| DP
+    DP -->|List tables and fetch metadata| UC[Unity Catalog REST API]
+    DP -->|Submit and poll statements| WH[Databricks SQL warehouse]
+    WH -->|Rows and schema| DP
+    DP --> AG
+    AG -->|Answer, SQL, sources, result rows, steps| API
+    API --> UI
+
+    subgraph Local demo mode
+        SAMPLE[Sample shipments JSON] --> SQLITE[In-memory SQLite]
+        DP -. demo queries .-> SQLITE
+    end
+```
+
+### Request flow
+
+1. The browser sends the question and recent conversation turns to the Python
+   server. The server keeps provider and Databricks credentials on the server;
+   they are never sent to the browser.
+2. `CatalogAgent` uses a bounded tool-call loop. It discovers the configured
+   catalog/schema first, then uses table descriptions and column metadata to
+   construct an efficient query plan and SQL.
+3. Before execution, the agent checks that SQL is a single `SELECT` or
+   `SELECT`-based CTE, uses discovered tables and approved built-in functions,
+   and contains no prohibited operations. `DataPlatform` executes it locally
+   in demo mode or submits/polls it through the Databricks SQL Statement
+   Execution API.
+4. The server returns the natural-language answer together with execution
+   steps, SQL, source metadata, and capped result rows. The UI displays these
+   as an auditable answer rather than hiding the query.
+
+### Components and trust boundaries
+
+| Component | Responsibility |
+| --- | --- |
+| `web/` | Chat experience, suggested prompts, catalog display, SQL and result inspection. |
+| `server.py` | Serves the UI and small JSON API; validates request size and input. |
+| `catalog_agent.py` | LLM tool orchestration, bounded multi-step workflow, SQL validation, and response trace. |
+| `data_platform.py` | Demo SQLite adapter or Databricks Unity Catalog and SQL warehouse REST client. |
+| Unity Catalog / SQL warehouse | Source of table metadata and enforcement point for the configured Databricks identity's grants and data policies. |
+
+This app does not implement end-user authentication or per-user Databricks
+credential forwarding: queries use the configured Databricks identity. The
+configured AI provider receives the question, discovered schema metadata, and
+query results, so select a provider approved for the data classification.
+Unity Catalog remains authoritative for access control; SQL validation is an
+additional read-only guardrail, not a replacement for workspace permissions.
+
 ## Run the web app
 
 Requires Python 3.10+ and an API key for an OpenAI-compatible chat-completions
